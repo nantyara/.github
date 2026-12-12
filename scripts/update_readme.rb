@@ -21,7 +21,7 @@ module RadioReadme
     raise FeedError, "feed has no items" if items.empty?
 
     items.map do |item|
-      if item.title.nil? || item.link.nil? || item.pubDate.nil?
+      if item.title.to_s.strip.empty? || item.link.to_s.strip.empty? || item.pubDate.nil?
         raise FeedError, "feed item is missing title/link/pubDate"
       end
 
@@ -30,15 +30,16 @@ module RadioReadme
   end
 
   def update(readme_content, feed_xml)
-    unless readme_content.include?(MARKER_START) && readme_content.include?(MARKER_END)
-      raise MarkerError, "README is missing #{MARKER_START} / #{MARKER_END} markers"
+    markers = readme_content.scan(Regexp.union(MARKER_START, MARKER_END))
+    unless markers == [MARKER_START, MARKER_END]
+      raise MarkerError, "README must contain exactly one #{MARKER_START} followed by one #{MARKER_END}"
     end
 
     section = build_section(feed_xml)
     pattern = /#{Regexp.escape(MARKER_START)}.*?#{Regexp.escape(MARKER_END)}/m
     replacement = "#{MARKER_START}\n#{section}\n#{MARKER_END}"
 
-    readme_content.sub(pattern, replacement)
+    readme_content.sub(pattern) { replacement }
   end
 
   def run(readme_path: README_PATH, feed_source: -> { URI.open(FEED_URL, open_timeout: 10, read_timeout: 10, &:read) })
