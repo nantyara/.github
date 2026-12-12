@@ -56,6 +56,41 @@ class UpdateReadmeTest < Minitest::Test
     assert_equal once, twice
   end
 
+  def test_update_preserves_literal_backreferences_in_title
+    title = '第443回「\0と\1」'
+    feed = sample_feed.sub("第443回「髪切ったよん」") { title }
+
+    updated = RadioReadme.update(README_TEMPLATE, feed)
+
+    assert_includes updated, title
+    assert_equal updated, RadioReadme.update(updated, feed)
+  end
+
+  def test_update_rejects_duplicate_start_marker
+    readme = "#{RadioReadme::MARKER_START}\nKeep this text\n#{README_TEMPLATE}"
+    assert_raises(RadioReadme::MarkerError) { RadioReadme.update(readme, sample_feed) }
+  end
+
+  def test_update_rejects_duplicate_end_marker
+    readme = "#{README_TEMPLATE}\n#{RadioReadme::MARKER_END}"
+    assert_raises(RadioReadme::MarkerError) { RadioReadme.update(readme, sample_feed) }
+  end
+
+  def test_update_rejects_reversed_markers
+    readme = "#{RadioReadme::MARKER_END}\n#{RadioReadme::MARKER_START}"
+    assert_raises(RadioReadme::MarkerError) { RadioReadme.update(readme, sample_feed) }
+  end
+
+  def test_build_section_rejects_blank_link
+    feed = sample_feed.sub("https://podcast.nantyara.com/episode/443", " ")
+    assert_raises(RadioReadme::FeedError) { RadioReadme.build_section(feed) }
+  end
+
+  def test_build_section_rejects_blank_title
+    feed = sample_feed.sub("第443回「髪切ったよん」", " ")
+    assert_raises(RadioReadme::FeedError) { RadioReadme.build_section(feed) }
+  end
+
   def test_update_raises_on_broken_feed_without_touching_input
     error = assert_raises(RadioReadme::FeedError) do
       RadioReadme.update(README_TEMPLATE, broken_feed)
