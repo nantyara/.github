@@ -8,7 +8,7 @@
 #### なんちゃラジオ 最新エピソード
 
 <!-- radio:start -->
+- [第467回「締めくくり始めてく〜」](https://podcast.nantyara.com/episode/467) (2026-12-18)
 - [第466回「音楽は魔法か魔法じゃないか」](https://podcast.nantyara.com/episode/466) (2026-12-11)
 - [第465回「風邪ひいた 財布なくした グミ食べた」](https://podcast.nantyara.com/episode/465) (2026-12-04)
-- [第464回「まずは謝罪から」](https://podcast.nantyara.com/episode/464) (2026-11-27)
 <!-- radio:end -->
